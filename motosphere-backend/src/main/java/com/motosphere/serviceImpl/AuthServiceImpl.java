@@ -37,7 +37,7 @@ public class AuthServiceImpl implements AuthService {
 	private final JwtUtils jwtUtils;
 
 	@Override
-	public AuthResponse register(RegisterRequest request) {
+	public String register(RegisterRequest request) {
 		if (userRepository.existsByEmail(request.getEmail()))
 			throw new DuplicateResourceException("An account with this email already exists");
 
@@ -53,19 +53,16 @@ public class AuthServiceImpl implements AuthService {
 		user.setActive(true);
 		userRepository.save(user);
 
-		CustomUserDetails userDetails = new CustomUserDetails(user);
-		return new AuthResponse("Registration successful!", jwtUtils.generateJwt(userDetails), user.getUserId(),
-				user.getRole());
+		return "Registration successful!";
 	}
 
 	@Override
-	public AuthResponse registerSuperAdmin(RegisterSuperAdminRequest request) {
+	public String registerSuperAdmin(RegisterSuperAdminRequest request) {
 		// the one-time gate: once a single SUPER_ADMIN exists, this endpoint refuses
 		// every subsequent call, no matter who calls it or what body they send
 		if (userRepository.existsByRole(Role.SUPER_ADMIN))
-			throw new BadRequestException(
-					"A super admin account already exists - this endpoint only works once. "
-							+ "Ask an existing SUPER_ADMIN to create further accounts via POST /users/staff.");
+			throw new BadRequestException("A super admin account already exists - this endpoint only works once. "
+					+ "Ask an existing SUPER_ADMIN to create further accounts via POST /users/staff.");
 
 		if (userRepository.existsByEmail(request.getEmail()))
 			throw new DuplicateResourceException("An account with this email already exists");
@@ -79,9 +76,8 @@ public class AuthServiceImpl implements AuthService {
 		user.setActive(true);
 		userRepository.save(user);
 
-		CustomUserDetails userDetails = new CustomUserDetails(user);
-		return new AuthResponse("Super admin registered! This endpoint is now permanently locked.",
-				jwtUtils.generateJwt(userDetails), user.getUserId(), user.getRole());
+//		CustomUserDetails userDetails = new CustomUserDetails(user);
+		return "Super admin registered! This endpoint is now permanently locked.";
 	}
 
 	@Override

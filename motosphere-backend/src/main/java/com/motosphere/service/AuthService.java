@@ -8,10 +8,10 @@ import com.motosphere.dto.response.ApiResponse;
 import com.motosphere.dto.response.AuthResponse;
 
 public interface AuthService {
-	AuthResponse register(RegisterRequest request);
+	String register(RegisterRequest request);
 
 	// works exactly once - fails on every call after the first SUPER_ADMIN exists
-	AuthResponse registerSuperAdmin(RegisterSuperAdminRequest request);
+	String registerSuperAdmin(RegisterSuperAdminRequest request);
 
 	// creates a PENDING garage + an inactive GARAGE_MANAGER account; neither
 	// works until a SUPER_ADMIN approves via GarageService#approveGarage - so no
